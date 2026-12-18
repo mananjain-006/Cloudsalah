@@ -1,6 +1,5 @@
-import { CONFIG } from "@/lib/config";
 
-export const dynamic = "force-dynamic";
+import { CONFIG } from "@/lib/config";
 
 export function GET() {
   const commit = (process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7);
