@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
-
+import ScalingChart from "./Scalingchart";
 const rupees = (n) => "₹" + n.toLocaleString("en-IN");
 
 export default function Home() {
@@ -125,6 +125,27 @@ export default function Home() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+          </>
+        )}
+                {result.simulation && (
+          <>
+            <h2>Elasticity simulator ({result.simulation.size} VM)</h2>
+            <ScalingChart simulation={result.simulation} />
+            <p>
+              Blue: instances needed. Green: instances running after the {1}-hour scale-up delay.
+              Orange: SLA breach hour. Red dashed: fixed provisioning for the peak.
+            </p>
+            <p>Over-provisioning waste with fixed capacity: <b>{result.simulation.wastePercent}%</b></p>
+            <p>Fixed cost: {rupees(result.simulation.fixedCost)} | With scaling: {rupees(result.simulation.scaledCost)}</p>
+            <p>Money saved by scaling: <b>{rupees(result.simulation.saved)}</b></p>
+            <p>
+              SLA breach hours:{" "}
+              <b>
+                {result.simulation.breachHours.length === 0
+                  ? "None"
+                  : result.simulation.breachHours.map((h) => String(h).padStart(2, "0") + ":00").join(", ")}
+              </b>
+            </p>
           </>
         )}
       </>
