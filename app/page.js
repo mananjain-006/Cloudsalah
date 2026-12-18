@@ -15,36 +15,53 @@ export default function Home() {
   const [dataOnCampus, setDataOnCampus] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+    const [scenarioName, setScenarioName] = useState("");
+  const [savedId, setSavedId] = useState("");
 
   function pickTemplate(name) {
     setTemplateName(name);
     setTrafficText(TEMPLATES[name].join(", "));
   }
+  function buildInput() {
+    const traffic = trafficText
+      .split(",")
+      .map((v) => (v.trim() === "" ? NaN : Number(v.trim())));
+    return {
+      users: Number(users),
+      traffic,
+      storageGb: Number(storageGb),
+      dataOutGb: Number(dataOutGb),
+      osControl,
+      dataOnCampus,
+    };
+  }
 
   async function submit(e) {
     e.preventDefault();
     setError("");
+    setSavedId("");
     setResult(null);
-    const traffic = trafficText
-      .split(",")
-      .map((v) => (v.trim() === "" ? NaN : Number(v.trim())));
     const res = await fetch("/api/estimate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        users: Number(users),
-        traffic,
-        storageGb: Number(storageGb),
-        dataOutGb: Number(dataOutGb),
-        osControl,
-        dataOnCampus,
-      }),
+      body: JSON.stringify(buildInput()),
     });
     const data = await res.json();
     if (!res.ok) setError(data.error);
     else setResult(data);
   }
 
+  async function saveScenario() {
+    setError("");
+    const res = await fetch("/api/scenarios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: scenarioName, input: buildInput() }),
+    });
+    const data = await res.json();
+    if (!res.ok) setError(data.error);
+    else setSavedId(data.id);
+  }
   const box = { display: "block", margin: "6px 0", padding: 6, width: 320 };
 
   return (
@@ -53,6 +70,7 @@ export default function Home() {
       <p>Find the right cloud service model and compare monthly costs.</p>
        
         <Link href="/how-we-decide">How we decide</Link> 
+        <Link href="/compare">Compare saved scenarios</Link>
       <form onSubmit={submit}>
         <label>Traffic template</label>
         <select style={box} value={templateName} onChange={(e) => pickTemplate(e.target.value)}>
@@ -90,7 +108,24 @@ export default function Home() {
       </form>
 
       {error && <p style={{ color: "red" }}>Error: {error}</p>}
-
+      {result && (
+        <div style={{ margin: "12px 0" }}>
+          <input
+            style={box}
+            placeholder="Scenario name"
+            value={scenarioName}
+            onChange={(e) => setScenarioName(e.target.value)}
+          />
+          <button type="button" onClick={saveScenario} style={{ padding: "6px 14px" }}>
+            Save scenario
+          </button>
+          {savedId && (
+            <p>
+              Saved! Share link: <Link href={"/scenario/" + savedId}>{"/scenario/" + savedId}</Link>
+            </p>
+          )}
+        </div>
+      )}
       {result && (
         <>
           <h2>Monthly cost (30 days)</h2>
