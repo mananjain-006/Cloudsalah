@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
 
@@ -50,7 +51,8 @@ export default function Home() {
     <main style={{ padding: 24, maxWidth: 900 }}>
       <h1>CloudSalah</h1>
       <p>Find the right cloud service model and compare monthly costs.</p>
-
+       
+        <Link href="/how-we-decide">How we decide</Link> 
       <form onSubmit={submit}>
         <label>Traffic template</label>
         <select style={box} value={templateName} onChange={(e) => pickTemplate(e.target.value)}>
@@ -112,8 +114,22 @@ export default function Home() {
               ))}
             </tbody>
           </table>
-        </>
-      )}
+          
+        {result.recommendation && (
+          <>
+            <h2>Recommendation</h2>
+            <p>Service model: <b>{result.recommendation.serviceModel}</b></p>
+            <p>Deployment model: <b>{result.recommendation.deploymentModel}</b></p>
+            <ul>
+              {result.recommendation.reasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </>
+    )}
     </main>
   );
 }
+  
