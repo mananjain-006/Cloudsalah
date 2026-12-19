@@ -66,11 +66,14 @@ export default function Home() {
 
   return (
     <main style={{ padding: 24, maxWidth: 900 }}>
-      <h1>CloudSalah</h1>
+      <h1> CloudSalah </h1>
       <p>Find the right cloud service model and compare monthly costs.</p>
-       
+       <div>
         <Link href="/how-we-decide">How we decide</Link> 
+        </div>
+        <div>
         <Link href="/compare">Compare saved scenarios</Link>
+      </div>
       <form onSubmit={submit}>
         <label>Traffic template</label>
         <select style={box} value={templateName} onChange={(e) => pickTemplate(e.target.value)}>
@@ -116,7 +119,7 @@ export default function Home() {
             value={scenarioName}
             onChange={(e) => setScenarioName(e.target.value)}
           />
-          <button type="button" onClick={saveScenario} style={{ padding: "6px 14px" }}>
+          <button type="button" onClick={saveScenario} disabled={savedId !== ""} style={{ padding: "6px 14px" }}>
             Save scenario
           </button>
           {savedId && (
