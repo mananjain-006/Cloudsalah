@@ -17,7 +17,6 @@ export async function POST(request) {
     );
   }
 
-  // Result server par dobara nikalte hain, client par bharosa nahi
   const result = estimate(body.input);
   if (result.error) {
     return Response.json(result, { status: 400 });
